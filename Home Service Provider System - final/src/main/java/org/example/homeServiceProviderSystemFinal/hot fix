@@ -1,0 +1,26 @@
+expert service  -> create offer                                                     done
+                -> edit profile info except first and last name and username        done
+                -> Expert CRUD                                                      done
+Customer service-> Create order                                                     done
+                -> edit profile info                                                done
+SERVICE and SUB-SERVICE service -> CRUD (and check duplicate services)              done
+manager service -> CRUD for SERVICES and SUB-SERVICES                               done
+                -> Approving experts                                                done
+                -> adding experts to SUB-SERVICES                                   done
+                -> delete experts from SUB-SERVICES                                 done
+test for all services                                                               done
+check duplicate email                                                               done
+
+
+hot fix 2:
+check the offered price than basePrice!                                             done
+choose expert method is incompleted!                                                done
+customer Test must be passed!                                                       done
+postman                                                                             done
+controller assembling!                                                              done
+
+
+hot fix 3:
+postman!                                                                            done
+unit test!                                                                          done
+cleanCode!                                                                          done

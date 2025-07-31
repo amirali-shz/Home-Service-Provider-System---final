@@ -1,0 +1,21 @@
+package org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces;
+
+import org.example.homeServiceProviderSystemFinal.domains.entity.users.Person;
+import org.example.homeServiceProviderSystemFinal.dto.SearchFiltersDTO;
+import org.springframework.data.jpa.domain.Specification;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface PersonService {
+
+    void savePerson(Person person);
+
+    Optional<Person> findByEmail (String email);
+
+    List<Person> findAll(Specification<Person> specification);
+
+    Person findById(Long personId);
+
+    List<Person> searchPerson(SearchFiltersDTO filters);
+}

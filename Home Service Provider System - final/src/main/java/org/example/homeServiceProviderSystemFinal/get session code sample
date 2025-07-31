@@ -1,0 +1,6 @@
+
+    public User getSession () {
+        SecurityContext securityContext = SecurityContextHolder.getContext();
+        User currentUser = (User) securityContext.getAuthentication().getPrincipal();
+        return currentUser;
+    }
