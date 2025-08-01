@@ -59,7 +59,7 @@ public class OfferServiceImp
         offer.setOrder(foundOrder);
 
         foundOrder.getOffers().add(offer);
-        foundOrder.setStatus(OrderStatus.PENDING_FOR_EXPERT_ACCEPTANCE);
+        foundOrder.setStatus(OrderStatus.PENDING_FOR_EXPERT_SELECTING);
 
         Offer savedOffer = repository.save(offer);
         orderService.save(foundOrder);
@@ -149,7 +149,7 @@ public class OfferServiceImp
             foundOffer.setOfferedStatus(OfferStatus.ACCEPTED);
             Order foundOrder = orderService.findOrderById(orderId);
             foundOrder.setSelectedOffer(foundOffer);
-            foundOrder.setStatus(OrderStatus.PENDING_FOR_EXPERT_ACCEPTANCE);
+            foundOrder.setStatus(OrderStatus.PENDING_FOR_COMING_EXPERT);
             orderService.save(foundOrder);
         }
     }
