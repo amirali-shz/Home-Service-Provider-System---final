@@ -11,7 +11,7 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.enumeration.Tra
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class TransactionCreationDTO {
+public class TransactionRequestDTO {
 
     @NotNull(message = "transaction type must be filled!")
     private TransactionType type;
@@ -21,7 +21,7 @@ public class TransactionCreationDTO {
 
     private String CardNumber;
 
-    public TransactionCreationDTO(Double amount) {
+    public TransactionRequestDTO(Double amount) {
         this.amount = amount;
     }
 }

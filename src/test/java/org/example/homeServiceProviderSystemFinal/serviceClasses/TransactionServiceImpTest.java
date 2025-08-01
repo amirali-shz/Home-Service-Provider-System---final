@@ -3,7 +3,7 @@ package org.example.homeServiceProviderSystemFinal.serviceClasses;
 import org.example.homeServiceProviderSystemFinal.domains.entity.enumeration.TransactionType;
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Transaction;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceClasses.TransactionServiceImp;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.repository.TransactionRepository;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +41,7 @@ class TransactionServiceImpTest {
 
     @Test
     void createTransaction_shouldValidateAndSaveTransaction() {
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(1000.0);
         dto.setType(TransactionType.WALLET);
         dto.setCardNumber("1234-5678-9876-5432");
@@ -66,7 +66,7 @@ class TransactionServiceImpTest {
 
     @Test
     void createTransaction_shouldIgnoreNullCardNumber() {
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(2000.0);
         dto.setType(TransactionType.WALLET);
         dto.setCardNumber(null);

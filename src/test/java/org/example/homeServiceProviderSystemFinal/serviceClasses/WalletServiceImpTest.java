@@ -8,7 +8,7 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.users.Expert;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Person;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceClasses.WalletServiceImp;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.*;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.LackOfCreditException;
 import org.example.homeServiceProviderSystemFinal.repository.WalletRepository;
@@ -53,7 +53,7 @@ class WalletServiceImpTest {
     @Test
     void payment_shouldDeductWalletBalanceAndSave_whenSufficientBalance() {
         // Arrange
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(100.0);
 
         Customer customer = new Customer();
@@ -94,7 +94,7 @@ class WalletServiceImpTest {
 
     @Test
     void payment_shouldThrowLackOfCreditException_whenInsufficientBalance() {
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(300.0);
 
         Customer customer = new Customer();
@@ -117,7 +117,7 @@ class WalletServiceImpTest {
 
     @Test
     void chargeWallet_shouldIncreaseBalanceAndSaveTransaction() {
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(150.0);
 
         Customer customer = new Customer();
@@ -140,7 +140,7 @@ class WalletServiceImpTest {
 
     @Test
     void chargeWallet_shouldCreateWalletIfNull() {
-        TransactionCreationDTO dto = new TransactionCreationDTO();
+        TransactionRequestDTO dto = new TransactionRequestDTO();
         dto.setAmount(100.0);
 
         Customer customer = new Customer();

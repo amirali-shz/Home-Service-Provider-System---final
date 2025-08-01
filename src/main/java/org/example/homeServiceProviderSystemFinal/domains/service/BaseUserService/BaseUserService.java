@@ -9,8 +9,6 @@ public interface BaseUserService<T extends Person, DTO> {
 
     void register(DTO dto);
 
-//    T login (String username, String password);
-
     <T> void updateFieldIfPresent(T newValue, Consumer<T> setter);
 
 }

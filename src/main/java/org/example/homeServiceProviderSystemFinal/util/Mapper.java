@@ -167,8 +167,8 @@ public class Mapper {
         return surveys.stream().map(this::SurveyEntityToResponseDto).collect(Collectors.toList());
     }
 
-    public TransactionCreationDTO chargeWalletToTransactionDTO(ChargeWalletRequestDTO dto) {
-        return new TransactionCreationDTO(TransactionType.CARD, dto.getAmount(), dto.getCreditCardNumber());
+    public TransactionRequestDTO chargeWalletToTransactionDTO(ChargeWalletRequestDTO dto) {
+        return new TransactionRequestDTO(TransactionType.CARD, dto.getAmount(), dto.getCreditCardNumber());
     }
 
     public OrderSummaryResponseDTO OrderEntityToSummaryDto(Order order) {

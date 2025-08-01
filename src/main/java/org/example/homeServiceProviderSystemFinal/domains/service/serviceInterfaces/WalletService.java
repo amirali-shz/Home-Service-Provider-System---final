@@ -2,7 +2,7 @@ package org.example.homeServiceProviderSystemFinal.domains.service.serviceInterf
 
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Wallet;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Expert;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,10 +12,10 @@ public interface WalletService {
     void save(Wallet wallet);
 
     @Transactional
-    void payment(TransactionCreationDTO dto, Long customerId, Long offerId);
+    void payment(TransactionRequestDTO dto, Long customerId, Long offerId);
 
     @Transactional
-    void chargeWallet(TransactionCreationDTO dto, Long customerId);
+    void chargeWallet(TransactionRequestDTO dto, Long customerId);
 
     Double showWalletBalance(Long expertId);
 

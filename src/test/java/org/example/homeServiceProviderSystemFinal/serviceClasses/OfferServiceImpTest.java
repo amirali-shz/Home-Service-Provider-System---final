@@ -107,7 +107,7 @@ public class OfferServiceImpTest {
         // چک اینکه پیشنهاد به اوردر اضافه شده
         assertTrue(order.getOffers().contains(offer));
         // چک وضعیت اوردر به درستی تغییر کرده
-        assertEquals(OrderStatus.PENDING_FOR_EXPERT_ACCEPTANCE, order.getStatus());
+        assertEquals(OrderStatus.PENDING_FOR_EXPERT_SELECTING, order.getStatus());
     }
 
 

@@ -1,10 +1,10 @@
 package org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces;
 
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Transaction;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 
 public interface TransactionService {
     void save(Transaction transaction);
 
-    Transaction createTransaction (TransactionCreationDTO dto);
+    Transaction createTransaction (TransactionRequestDTO dto);
 }

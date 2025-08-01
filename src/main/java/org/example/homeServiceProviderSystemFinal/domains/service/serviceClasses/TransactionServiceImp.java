@@ -3,7 +3,7 @@ package org.example.homeServiceProviderSystemFinal.domains.service.serviceClasse
 import lombok.RequiredArgsConstructor;
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Transaction;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.TransactionService;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.repository.TransactionRepository;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ public class TransactionServiceImp
     }
 
     @Override
-    public Transaction createTransaction(TransactionCreationDTO dto) {
+    public Transaction createTransaction(TransactionRequestDTO dto) {
         validatorUtil.validate(dto);
         Transaction transaction = new Transaction();
         transaction.setAmount(dto.getAmount());

@@ -8,7 +8,7 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.users.Customer;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Expert;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Person;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.*;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.LackOfCreditException;
 import org.example.homeServiceProviderSystemFinal.repository.WalletRepository;
@@ -41,7 +41,7 @@ public class WalletServiceImp implements WalletService {
 
 
     @Override
-    public void payment(TransactionCreationDTO dto, Long customerId, Long offerId) {
+    public void payment(TransactionRequestDTO dto, Long customerId, Long offerId) {
         validatorUtil.validate(dto);
         Customer foundCustomer = customerService.findCustomerById(customerId);
         Offer foundOffer = offerService.findOfferById(offerId);
@@ -70,7 +70,7 @@ public class WalletServiceImp implements WalletService {
     }
 
     @Override
-    public void chargeWallet(TransactionCreationDTO dto, Long customerId) {
+    public void chargeWallet(TransactionRequestDTO dto, Long customerId) {
         Customer customer = customerService.findCustomerById(customerId);
         checkTransactionAmount(dto);
         Wallet wallet = customer.getWallet();
@@ -85,7 +85,7 @@ public class WalletServiceImp implements WalletService {
         repository.save(wallet);
     }
 
-    private void checkTransactionAmount(TransactionCreationDTO dto) {
+    private void checkTransactionAmount(TransactionRequestDTO dto) {
         if (dto.getAmount() == null || dto.getAmount() <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero");
         }
@@ -110,6 +110,7 @@ public class WalletServiceImp implements WalletService {
     @Override
     public Double showWalletBalance(Long personId) {
         Person foundPerson = personService.findById(personId);
+        checkWalletNullPointer(foundPerson.getWallet(),  foundPerson);
         return foundPerson.getWallet().getBalance();
     }
 

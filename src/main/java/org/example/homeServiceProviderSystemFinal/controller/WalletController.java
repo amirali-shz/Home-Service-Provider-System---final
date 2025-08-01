@@ -3,7 +3,7 @@ package org.example.homeServiceProviderSystemFinal.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Person;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.WalletService;
-import org.example.homeServiceProviderSystemFinal.dto.TransactionCreationDTO;
+import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -35,7 +35,7 @@ public class WalletController {
     @PostMapping("/charge-wallet")
     public ResponseEntity<String> chargeWallet(
             @AuthenticationPrincipal Person customer,
-            @RequestBody TransactionCreationDTO dto
+            @RequestBody TransactionRequestDTO dto
     ) {
         walletService.chargeWallet(dto, customer.getId());
         return ResponseEntity.ok("Wallet charged successfully.");
@@ -46,7 +46,7 @@ public class WalletController {
     public ResponseEntity<String> payForOrder(
             @AuthenticationPrincipal Person customer,
             @RequestParam Long offerId,
-            @RequestBody TransactionCreationDTO dto
+            @RequestBody TransactionRequestDTO dto
     ) {
         walletService.payment(dto, customer.getId(), offerId);
         return ResponseEntity.ok("Payment successful.");
