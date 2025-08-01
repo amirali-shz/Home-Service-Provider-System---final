@@ -13,6 +13,7 @@ import org.example.homeServiceProviderSystemFinal.dto.OrderFilterDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderSummaryResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException;
+import org.example.homeServiceProviderSystemFinal.myExceptions.FinancialException;
 import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException;
 import org.example.homeServiceProviderSystemFinal.repository.OrderRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
@@ -39,7 +40,7 @@ public class OrderServiceImp implements OrderService {
     private final Mapper mapper;
 
     //CRUD Methods
-    
+
     @Override
     public void save(Order order) {
         repository.save(order);
@@ -66,19 +67,26 @@ public class OrderServiceImp implements OrderService {
     @Override
     public void createOrder(OrderCreationDTO orderCreationDTO, Long serviceId, Long customerId) {
         validatorUtil.validate(orderCreationDTO);
+        SubService foundService = subServiceService.findSubServiceById(serviceId);
+        checkOrderPriceThanServicePrice(orderCreationDTO, foundService);
         Order order = mapper.createOrderDtoToEntity(orderCreationDTO);
         Customer customer = customerService.findCustomerById(customerId);
         order.setCustomer(customer);
-        SubService foundService = subServiceService.findSubServiceById(serviceId);
         order.setSubService(foundService);
-        repository.save(order);
+        save(order);
+    }
+
+    private void checkOrderPriceThanServicePrice(OrderCreationDTO orderCreationDTO, SubService foundService) {
+        if (orderCreationDTO.offeredPrice() < foundService.getBasePrice()) {
+            throw new FinancialException("Your Offered price must be either equal or more than service base price!");
+        }
     }
 
     @Override
     public void setOrderStatusDone(Long orderId) {
         Order found = findOrderById(orderId);
         if (!found.getStatus().equals(OrderStatus.STARTED)) {
-            throw new AccessDeniedException("Order is not started yet so you can not set it done!");
+            throw new AccessDeniedException("Order is not started yet so you can not set it as done-order!");
         }
         found.setStatus(OrderStatus.DONE);
         save(found);
@@ -107,6 +115,8 @@ public class OrderServiceImp implements OrderService {
         List<Order> orders = new ArrayList<>(ordersByCustomer);
         return mapper.orderToDTOList(orders);
     }
+
+    //filter order methods
 
     @Override
     public Set<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO) {
@@ -150,7 +160,6 @@ public class OrderServiceImp implements OrderService {
                 .map(mapper::OrderEntityToSummaryDto)
                 .collect(Collectors.toSet());
     }
-
 
 
 }
