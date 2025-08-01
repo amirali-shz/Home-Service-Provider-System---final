@@ -94,13 +94,13 @@ public class ExpertServiceImp
     @Override
     public void checkAccountStatus(Expert expert) {
         ActivityStatus status = expert.getActivityStatus();
-
         if (status == null) {
             throw new ValidationException("ActivityStatus is not set for this expert.");
         }
 
         if (status.equals(ActivityStatus.ACTIVE) || status.equals(ActivityStatus.WAITING)) {
-            throw new AccessDeniedException("You are not allowed to perform this action now!");
+            throw new AccessDeniedException("You are not allowed to perform this action now." +
+                    " Please check your activity status!");
         }
     }
 
@@ -116,8 +116,6 @@ public class ExpertServiceImp
     public void decreasePoint(Offer offer, Integer delayedPoints) {
         offer.getExpert().setSumPoints(offer.getExpert().getSumPoints() - delayedPoints);
     }
-
-
 
     @Override
     public void approveExpertRegistration(Long id) {
