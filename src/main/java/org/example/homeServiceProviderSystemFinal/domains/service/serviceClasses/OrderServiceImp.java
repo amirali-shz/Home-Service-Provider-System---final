@@ -83,6 +83,16 @@ public class OrderServiceImp implements OrderService {
     }
 
     @Override
+    public void makeOrderStarted(Long orderId) {
+        Order found = findOrderById(orderId);
+        if (found.getStatus().equals(OrderStatus.PENDING_FOR_COMING_EXPERT)) {
+            throw new AccessDeniedException("This order can not be started because you didn't choose any offer!");
+        }
+        found.setStatus(OrderStatus.STARTED);
+        save(found);
+    }
+
+    @Override
     public void setOrderStatusDone(Long orderId) {
         Order found = findOrderById(orderId);
         if (!found.getStatus().equals(OrderStatus.STARTED)) {
@@ -92,16 +102,6 @@ public class OrderServiceImp implements OrderService {
         save(found);
     }
 
-
-    @Override
-    public void makeOrderStarted(Long orderId) {
-        Order found = findOrderById(orderId);
-        if (found.getStatus().equals(OrderStatus.PENDING_FOR_EXPERT_OFFER)) {
-            throw new AccessDeniedException("This order can not be started!");
-        }
-        found.setStatus(OrderStatus.STARTED);
-        save(found);
-    }
 
     @Override
     public Integer specificOrderGrade(Long orderId) {
