@@ -23,7 +23,6 @@ import java.util.Set;
 public class WalletController {
 
     private final WalletService walletService;
-    private final Mapper mapper;
 
     @PreAuthorize("permitAll()")
     @GetMapping(value = "/payment-page", produces = "text/html")

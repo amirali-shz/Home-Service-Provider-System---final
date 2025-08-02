@@ -167,10 +167,6 @@ public class Mapper {
         return surveys.stream().map(this::SurveyEntityToResponseDto).collect(Collectors.toList());
     }
 
-    public TransactionRequestDTO chargeWalletToTransactionDTO(ChargeWalletRequestDTO dto) {
-        return new TransactionRequestDTO(TransactionType.CARD, dto.getAmount(), dto.getCreditCardNumber());
-    }
-
     public OrderSummaryResponseDTO OrderEntityToSummaryDto(Order order) {
         return new OrderSummaryResponseDTO(
                 order.getId(),
@@ -210,5 +206,37 @@ public class Mapper {
                 .services(services)
                 .build();
     }
+
+    public OrderSecondResponseDTO fullOrderToDTO(Order order) {
+        return new OrderSecondResponseDTO(
+                order.getId(),
+                order.getDescription(),
+                order.getSelectedOffer() != null ? order.getSelectedOffer().getOfferedPrice() : null,
+                order.getOrderStartDateAndTime(),
+                order.getCustomer() != null ? order.getCustomer().getFirstName() : null,
+                order.getCustomer() != null ? order.getCustomer().getLastName() : null,
+                order.getSubService() != null ? String.valueOf(order.getSubService().getId()) : null,
+                order.getSubService() != null ? order.getSubService().getName() : null,
+                order.getSelectedOffer() != null ? order.getSelectedOffer().getId() : null,
+                order.getSurvey() != null ? order.getSurvey().getGrade() : null
+        );
+    }
+
+    public OrderSecondResponseDTO limitedOrderToDTO(Order order) {
+        return new OrderSecondResponseDTO(
+                order.getId(),
+                order.getDescription(),
+                null,
+                order.getOrderStartDateAndTime(),
+                null,
+                null,
+                order.getSubService() != null ? String.valueOf(order.getSubService().getId()) : null,
+                order.getSubService() != null ? order.getSubService().getName() : null,
+                null,
+                null
+        );
+    }
+
+
 }
 

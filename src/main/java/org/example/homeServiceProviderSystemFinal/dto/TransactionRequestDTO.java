@@ -21,7 +21,4 @@ public class TransactionRequestDTO {
 
     private String CardNumber;
 
-    public TransactionRequestDTO(Double amount) {
-        this.amount = amount;
-    }
 }

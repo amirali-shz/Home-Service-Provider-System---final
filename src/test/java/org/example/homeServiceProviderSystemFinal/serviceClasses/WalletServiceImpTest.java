@@ -29,7 +29,8 @@ import static org.mockito.Mockito.*;
 
 class WalletServiceImpTest {
 
-    @Mock WalletRepository walletRepository;
+    @Mock
+    WalletRepository walletRepository;
     @Mock
     CustomerService customerService;
     @Mock
@@ -40,7 +41,6 @@ class WalletServiceImpTest {
     OfferService offerService;
     @Mock
     PersonService personService;
-    @Mock ValidatorUtil validatorUtil;
 
     @InjectMocks
     WalletServiceImp walletService;

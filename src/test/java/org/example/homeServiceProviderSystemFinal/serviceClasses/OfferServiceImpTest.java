@@ -136,7 +136,7 @@ public class OfferServiceImpTest {
 
         when(expertService.findExpertById(1L)).thenReturn(expert);
 
-        assertThatThrownBy(() -> offerService.showOfferedOrdersList(1L, 1L))
+        assertThatThrownBy(() -> offerService.showOfferedOrdersList(1L))
                 .isInstanceOf(org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException.class);
     }
 

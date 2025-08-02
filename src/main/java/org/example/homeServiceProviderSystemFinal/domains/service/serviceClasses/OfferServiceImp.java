@@ -14,6 +14,7 @@ import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfa
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
+import org.example.homeServiceProviderSystemFinal.dto.OrderSecondResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException;
 import org.example.homeServiceProviderSystemFinal.myExceptions.FinancialException;
 import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException;
@@ -29,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -156,37 +158,47 @@ public class OfferServiceImp
 
     @Transactional
     @Override
-    public List<OrderResponseDTO> showOfferedOrdersList(Long expertId, Long OfferId) {
+    public List<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId) {
         Expert foundExpert = expertService.findExpertById(expertId);
-
-        if (foundExpert.getAccountStatus().equals(AccountStatus.WAITING_TO_APPROVE)
-                || foundExpert.getActivityStatus().equals(ActivityStatus.ACTIVE)) {
-            throw new AccessDeniedException("By now you do not have access to this part!");
-        }
+        checkExpertAccountStatus(foundExpert);
 
         List<Offer> offers = repository.findByExpertId(expertId);
+        List<Offer> acceptedOffers = getAcceptedOffers(offers);
+        List<Offer> limitedViewOffers = getLimitedViewOffers(offers);
 
-        List<Object> acceptedOffers = offers.stream()
-                .mapMulti((offer, condition) -> {
-                    if (offer.getOfferedStatus().equals(OfferStatus.ACCEPTED)) {
-                        condition.accept(offer);
-                    }
-                })
+        return buildOrderDTOs(acceptedOffers, limitedViewOffers);
+    }
+
+    private List<OrderSecondResponseDTO> buildOrderDTOs(List<Offer> acceptedOffers, List<Offer> limitedViewOffers) {
+        return Stream.concat(
+                acceptedOffers.stream()
+                        .map(offer -> mapper.fullOrderToDTO(offer.getOrder())),
+                limitedViewOffers.stream()
+                        .map(offer -> mapper.limitedOrderToDTO(offer.getOrder()))
+        ).toList();
+    }
+
+
+    private List<Offer> getAcceptedOffers(List<Offer> offers) {
+        return offers.stream()
+                .filter(offer -> offer.getOfferedStatus().equals(OfferStatus.ACCEPTED))
                 .toList();
+    }
 
-        List<Object> otherOffers = offers.stream()
-                .mapMulti((offer, condition) -> {
-                    if (offer.getOfferedStatus().equals(OfferStatus.REJECTED)
-                            || offer.getOfferedStatus().equals(OfferStatus.PENDING)) {
-                        condition.accept(offer);
-                    }
-                })
+    private List<Offer> getLimitedViewOffers(List<Offer> offers) {
+        return offers.stream()
+                .filter(offer -> offer.getOfferedStatus().equals(OfferStatus.REJECTED)
+                        || offer.getOfferedStatus().equals(OfferStatus.PENDING))
                 .toList();
+    }
 
-        List<Order> orders = new ArrayList<>();
-        offers.forEach(offer -> orders.add(offer.getOrder()));
-        return mapper.orderToDTOList(orders);
-    } //todo یه سری اوردر ها اکسپت شدن، اون اوردرها تمام اطلاعاتش برای متخصص مربوطه باید قابل تمایش باشد. اگر افری اکسپت نشده، میتونه یه سری اطلاعات رو ببینه نه همشون
+
+
+    private void checkExpertAccountStatus(Expert foundExpert) {
+        if (foundExpert.getAccountStatus().equals(AccountStatus.WAITING_TO_APPROVE)) {
+            throw new AccessDeniedException("By now you do not have access to this part!");
+        }
+    }
     //todo dto mapper
 
     @Override

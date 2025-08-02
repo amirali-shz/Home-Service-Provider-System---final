@@ -5,6 +5,7 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManageme
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
+import org.example.homeServiceProviderSystemFinal.dto.OrderSecondResponseDTO;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -38,7 +39,7 @@ public interface OfferService {
     void chooseExpertOffer(Long orderId, Long offerId);
 
     @Transactional
-    List<OrderResponseDTO> showOfferedOrdersList(Long expertId, Long OfferId);
+    List<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId);
 
     void checkDelay(Long orderId, LocalDateTime realEndTime);
 }

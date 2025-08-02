@@ -6,6 +6,7 @@ import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfa
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
+import org.example.homeServiceProviderSystemFinal.dto.OrderSecondResponseDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -69,9 +70,8 @@ public class OfferController {
 
     @PreAuthorize("hasRole('EXPERT')")
     @GetMapping("/offered-orders")
-    public ResponseEntity<List<OrderResponseDTO>> showOfferedOrders(@AuthenticationPrincipal Person expert,
-                                                                    @RequestParam Long offerId) {
-        return ResponseEntity.ok(offerService.showOfferedOrdersList(expert.getId(), offerId));
+    public ResponseEntity<List<OrderSecondResponseDTO>> showOfferedOrders(@AuthenticationPrincipal Person expert) {
+        return ResponseEntity.ok(offerService.showOfferedOrdersList(expert.getId()));
     }
 
 }
