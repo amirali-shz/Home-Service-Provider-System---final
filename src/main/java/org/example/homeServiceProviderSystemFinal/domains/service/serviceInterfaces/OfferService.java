@@ -4,8 +4,9 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManageme
 import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManagement.Order;
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
-import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderSecondResponseDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -22,24 +23,24 @@ public interface OfferService {
 
     Offer getAcceptedOffer(Order found);
 
-    List<OfferResponseDTO> getSpecialOrderOffersByPriceSortAsc(Long orderId);
+   Page<OfferResponseDTO> getSpecialOrderOffersByPriceSortAsc(Long orderId, Pageable pageable);
 
-    List<OfferResponseDTO> getSpecialOrderOffersByPriceSortDesc(Long orderId);
+   Page<OfferResponseDTO> getSpecialOrderOffersByPriceSortDesc(Long orderId, Pageable pageable);
 
-    List<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortAsc(Long orderId);
+   Page<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortAsc(Long orderId, Pageable pageable);
 
-    List<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortDesc(Long orderId);
+   Page<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortDesc(Long orderId, Pageable pageable);
 
-    List<Offer> getOrderOffers(Long orderId);
+    Page<Offer> getOrderOffers(Long orderId, Pageable pageable);
 
     @Transactional(readOnly = true)
-    List<OfferResponseDTO> getOrderOffersDTO(Long orderId);
+    Page<OfferResponseDTO> getOrderOffersDTO(Long orderId, Pageable pageable);
 
     @Transactional
     void chooseExpertOffer(Long orderId, Long offerId);
 
     @Transactional
-    List<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId);
+    Page<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId, Pageable pageable);
 
     void checkDelay(Long orderId, LocalDateTime realEndTime);
 }

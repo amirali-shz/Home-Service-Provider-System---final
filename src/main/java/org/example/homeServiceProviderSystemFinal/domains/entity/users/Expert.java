@@ -50,6 +50,13 @@ public class Expert extends Person {
         this.subServices = subServices;
     }
 
-    @ManyToMany(mappedBy = "experts")
+    @ManyToMany(mappedBy = "experts", fetch = FetchType.LAZY)
     private Collection<SubService> subServices;
+
+    @Transient
+    public Double getRate() {
+        if (jobDoneCount == null || jobDoneCount == 0) return 0.0;
+        return sumPoints / (double) jobDoneCount;
+    }
+
 }

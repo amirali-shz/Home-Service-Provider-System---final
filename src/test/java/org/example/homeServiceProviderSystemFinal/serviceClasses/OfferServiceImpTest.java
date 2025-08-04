@@ -12,7 +12,9 @@ import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfa
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.OrderService;
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
+import org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException;
 import org.example.homeServiceProviderSystemFinal.myExceptions.FinancialException;
+import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException;
 import org.example.homeServiceProviderSystemFinal.repository.OfferRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
@@ -21,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -125,20 +128,20 @@ public class OfferServiceImpTest {
     void findOfferById_shouldThrowException_whenNotFound() {
         when(offerRepository.findById(1L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> offerService.findOfferById(1L))
-                .isInstanceOf(org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException.class);
+                .isInstanceOf(NotFoundException.class);
     }
 
     @Test
     void showOfferedOrdersList_shouldThrowAccessDenied_whenExpertNotApproved() {
         Expert expert = new Expert();
+        Pageable pageable = null;
         expert.setAccountStatus(AccountStatus.WAITING_TO_APPROVE);
         expert.setActivityStatus(ActivityStatus.INACTIVE);
 
         when(expertService.findExpertById(1L)).thenReturn(expert);
 
-        assertThatThrownBy(() -> offerService.showOfferedOrdersList(1L))
-                .isInstanceOf(org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException.class);
+        assertThatThrownBy(() -> offerService.showOfferedOrdersList(1L, pageable))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
-    // بقیه تست‌ها به همین سبک اضافه می‌شن
 }

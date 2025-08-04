@@ -120,6 +120,10 @@ public class OrderServiceImp implements OrderService {
 
     @Override
     public Set<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO) {
+        if (filterDTO.startDate() != null && filterDTO.endDate() != null && filterDTO.startDate().isAfter(filterDTO.endDate())) {
+            throw new RuntimeException("the start date cannot be after end date!");
+        }
+
         Specification<Order> spec = buildOrderSpecification(filterDTO);
         List<Order> filteredOrders = repository.findAll(spec);
         return mapToSummaryDTOSet(filteredOrders);

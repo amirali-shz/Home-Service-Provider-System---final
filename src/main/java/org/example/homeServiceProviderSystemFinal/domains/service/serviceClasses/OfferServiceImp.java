@@ -13,7 +13,6 @@ import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfa
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.OrderService;
 import org.example.homeServiceProviderSystemFinal.dto.OfferCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OfferResponseDTO;
-import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderSecondResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.AccessDeniedException;
 import org.example.homeServiceProviderSystemFinal.myExceptions.FinancialException;
@@ -21,15 +20,16 @@ import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException
 import org.example.homeServiceProviderSystemFinal.repository.OfferRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -106,44 +106,68 @@ public class OfferServiceImp
     }
 
     @Override
-    public List<OfferResponseDTO> getSpecialOrderOffersByPriceSortAsc(Long orderId) {
-        return mapper.toDTOList(repository.findByOrderIdOrderByOfferedPriceAsc(orderId));
+    public Page<OfferResponseDTO> getSpecialOrderOffersByPriceSortAsc(Long orderId, Pageable pageable) {
+        List<Offer> offers = repository.findByOrderIdOrderByOfferedPriceAsc(orderId);
+        List<OfferResponseDTO> dtoList = mapper.toDTOList(offers);
+        return new PageImpl<>(dtoList);
+    }
+
+
+    @Override
+    public Page<OfferResponseDTO> getSpecialOrderOffersByPriceSortDesc(Long orderId, Pageable pageable) {
+        List<Offer> offers = repository.findByOrderIdOrderByOfferedPriceDesc(orderId);
+        List<OfferResponseDTO> dtoList = mapper.toDTOList(offers);
+        return new PageImpl<>(dtoList);
     }
 
     @Override
-    public List<OfferResponseDTO> getSpecialOrderOffersByPriceSortDesc(Long orderId) {
-        return mapper.toDTOList(repository.findByOrderIdOrderByOfferedPriceDesc(orderId));
+    public Page<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortAsc(Long orderId, Pageable pageable) {
+        List<OfferResponseDTO> dtoList = mapper.toDTOList(repository.findByOrderIdOrderByExpertSumPointsAsc(orderId));
+        return new PageImpl<>(dtoList);
     }
 
     @Override
-    public List<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortAsc(Long orderId) {
-        return mapper.toDTOList(repository.findByOrderIdOrderByExpertSumPointsAsc(orderId));
+    public Page<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortDesc(Long orderId, Pageable pageable) {
+        List<OfferResponseDTO> dtoList = mapper.toDTOList(repository.findByOrderIdOrderByExpertSumPointsDesc(orderId));
+        return new PageImpl<>(dtoList);
     }
 
     @Override
-    public List<OfferResponseDTO> getSpecialOrderOffersByExpertPointsSortDesc(Long orderId) {
-        return mapper.toDTOList(repository.findByOrderIdOrderByExpertSumPointsDesc(orderId));
-    }
-
-    @Override
-    public List<Offer> getOrderOffers(Long orderId) {
+    public Page<Offer> getOrderOffers(Long orderId, Pageable pageable) {
         Order found = orderService.findOrderById(orderId);
-        Set<Offer> offers = found.getOffers();
-        return new ArrayList<>(offers);
+        List<Offer> offerList = new ArrayList<>(found.getOffers());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), offerList.size());
+
+        List<Offer> pageContent = (start <= end) ? offerList.subList(start, end) : Collections.emptyList();
+
+        return new PageImpl<>(pageContent, pageable, offerList.size());
     }
+
 
     @Transactional(readOnly = true)
     @Override
-    public List<OfferResponseDTO> getOrderOffersDTO(Long orderId) {
+    public Page<OfferResponseDTO> getOrderOffersDTO(Long orderId, Pageable pageable) {
         Order found = orderService.findOrderById(orderId);
-        Set<Offer> offers = found.getOffers();
-        return mapper.toDTOList(new ArrayList<>(offers));
+        List<Offer> offerList = new ArrayList<>(found.getOffers());
+
+        int start = (int) pageable.getOffset();
+        int end = Math.min(start + pageable.getPageSize(), offerList.size());
+
+        List<Offer> pageContent = (start <= end) ? offerList.subList(start, end) : Collections.emptyList();
+
+        List<OfferResponseDTO> dtoPageContent = pageContent.stream()
+                .map(mapper::toOfferResponseDTO)
+                .collect(Collectors.toList());
+
+        return new PageImpl<>(dtoPageContent, pageable, offerList.size());
     }
 
     @Transactional
     @Override
     public void chooseExpertOffer(Long orderId, Long offerId) {
-        List<Offer> orderOffers = getOrderOffers(orderId);
+        List<Offer> orderOffers = getOrderOffersPrivate(orderId);
         if (!orderOffers.isEmpty()) {
             orderOffers.forEach(offer -> offer.setOfferedStatus(OfferStatus.REJECTED));
             Offer foundOffer = findOfferByIdInOrder(offerId, orderOffers)
@@ -156,43 +180,54 @@ public class OfferServiceImp
         }
     }
 
+    private List<Offer> getOrderOffersPrivate(Long orderId) {
+        Order found = orderService.findOrderById(orderId);
+        Set<Offer> offers = found.getOffers();
+        return new ArrayList<>(offers);
+    }
+
     @Transactional
     @Override
-    public List<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId) {
+    public Page<OrderSecondResponseDTO> showOfferedOrdersList(Long expertId, Pageable pageable) {
         Expert foundExpert = expertService.findExpertById(expertId);
         checkExpertAccountStatus(foundExpert);
 
-        List<Offer> offers = repository.findByExpertId(expertId);
-        List<Offer> acceptedOffers = getAcceptedOffers(offers);
-        List<Offer> limitedViewOffers = getLimitedViewOffers(offers);
+        Page<Offer> offers = repository.findByExpertId(expertId, pageable);
+        Page<Offer> acceptedOffers = getAcceptedOffers(offers);
+        Page<Offer> limitedViewOffers = getLimitedViewOffers(offers);
 
         return buildOrderDTOs(acceptedOffers, limitedViewOffers);
     }
 
-    private List<OrderSecondResponseDTO> buildOrderDTOs(List<Offer> acceptedOffers, List<Offer> limitedViewOffers) {
-        return Stream.concat(
+    private Page<OrderSecondResponseDTO> buildOrderDTOs(Page<Offer> acceptedOffers, Page<Offer> limitedViewOffers) {
+        List<OrderSecondResponseDTO> list = Stream.concat(
                 acceptedOffers.stream()
                         .map(offer -> mapper.fullOrderToDTO(offer.getOrder())),
                 limitedViewOffers.stream()
                         .map(offer -> mapper.limitedOrderToDTO(offer.getOrder()))
         ).toList();
+
+        Pageable pageable = acceptedOffers.getPageable();
+        long total = acceptedOffers.getTotalElements() + limitedViewOffers.getTotalElements();
+
+        return new PageImpl<>(list, pageable, total);
     }
 
-
-    private List<Offer> getAcceptedOffers(List<Offer> offers) {
-        return offers.stream()
-                .filter(offer -> offer.getOfferedStatus().equals(OfferStatus.ACCEPTED))
+    private Page<Offer> getAcceptedOffers(Page<Offer> offers) {
+        List<Offer> filtered = offers.stream()
+                .filter(offer -> OfferStatus.ACCEPTED.equals(offer.getOfferedStatus()))
                 .toList();
+
+        return new PageImpl<>(filtered, offers.getPageable(), filtered.size());
     }
 
-    private List<Offer> getLimitedViewOffers(List<Offer> offers) {
-        return offers.stream()
+    private Page<Offer> getLimitedViewOffers(Page<Offer> offers) {
+        List<Offer> filtered = offers.stream()
                 .filter(offer -> offer.getOfferedStatus().equals(OfferStatus.REJECTED)
                         || offer.getOfferedStatus().equals(OfferStatus.PENDING))
                 .toList();
+        return new PageImpl<>(filtered, offers.getPageable(), filtered.size());
     }
-
-
 
     private void checkExpertAccountStatus(Expert foundExpert) {
         if (foundExpert.getAccountStatus().equals(AccountStatus.WAITING_TO_APPROVE)) {
