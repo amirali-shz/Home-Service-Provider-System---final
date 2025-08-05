@@ -85,8 +85,8 @@ public class OfferServiceImpTest {
         order.setOffers(new HashSet<>());
 
         Expert expert = new Expert();
-        expert.setActivityStatus(ActivityStatus.INACTIVE);  // مقداردهی ضروری
-        expert.setAccountStatus(AccountStatus.APPROVED);    // مقداردهی ضروری
+        expert.setActivityStatus(ActivityStatus.INACTIVE);
+        expert.setAccountStatus(AccountStatus.APPROVED);
 
         Offer offer = new Offer();
         Offer savedOffer = new Offer();
@@ -99,17 +99,13 @@ public class OfferServiceImpTest {
         when(offerRepository.save(offer)).thenReturn(savedOffer);
         when(mapper.toOfferResponseDTO(savedOffer)).thenReturn(expectedDTO);
 
-        // Act
         OfferResponseDTO result = offerService.createOffer(dto, 1L, 2L);
 
-        // Assert
         verify(validatorUtil).validate(dto);
         verify(orderService).save(order);
         assertThat(result).isEqualTo(expectedDTO);
 
-        // چک اینکه پیشنهاد به اوردر اضافه شده
         assertTrue(order.getOffers().contains(offer));
-        // چک وضعیت اوردر به درستی تغییر کرده
         assertEquals(OrderStatus.PENDING_FOR_EXPERT_SELECTING, order.getStatus());
     }
 
