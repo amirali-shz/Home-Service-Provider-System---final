@@ -44,6 +44,7 @@ public class PersonServiceImp implements PersonService {
         return personRepository.findById(personId).orElseThrow(()-> new NotFoundException("Person not found"));
     }
 
+    @Transactional(readOnly = true)
     @Override
     public List<Person> searchPerson(SearchFiltersRequestDTO filters) {
         Specification<Person> specification = null;

@@ -1,6 +1,7 @@
 package org.example.homeServiceProviderSystemFinal.domains.service.serviceClasses;
 
 import lombok.RequiredArgsConstructor;
+import org.example.homeServiceProviderSystemFinal.domains.entity.enumeration.TransactionType;
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Transaction;
 import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Wallet;
 import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManagement.Offer;
@@ -13,9 +14,12 @@ import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.example.homeServiceProviderSystemFinal.myExceptions.LackOfCreditException;
 import org.example.homeServiceProviderSystemFinal.repository.WalletRepository;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -115,23 +119,39 @@ public class WalletServiceImp implements WalletService {
     }
 
     @Override
-    public Set<TransactionResponseDTO> showWalletHistory(Long expertId) {
+    public Page<TransactionResponseDTO> showWalletHistory(Long expertId, Pageable pageable) {
         Expert foundExpert = expertService.findExpertById(expertId);
+        Wallet wallet = foundExpert.getWallet();
 
-        return foundExpert.getWallet().getTransactions().stream()
-                .map(tx -> new TransactionResponseDTO(
-                        tx.getAmount(),
-                        tx.getType(),
-                        tx.getTransactionTime()
-                ))
-                .collect(Collectors.toSet());
+        Page<Transaction> transactionsPage = transactionService.findAllByWallet(wallet, pageable);
+
+        return transactionsPage.map(tx -> new TransactionResponseDTO(
+                tx.getAmount(),
+                tx.getType(),
+                tx.getTransactionTime()
+        ));
     }
 
     @Override
     public void depositOfferedPriceToExpertWallet(Expert expert, Double price) {
-        Double previousBalance = expert.getWallet().getBalance();
-        expert.getWallet().setBalance(previousBalance + price);
-        save(expert.getWallet());
+        Wallet wallet = expert.getWallet();
+        checkWalletNullPointer(wallet, expert);
+
+        wallet.setBalance(wallet.getBalance() + price);
+
+        Transaction tx = new Transaction();
+        tx.setAmount(price);
+        tx.setType(TransactionType.WALLET);
+        tx.setTransactionTime(LocalDateTime.now());
+        tx.setWallet(wallet);
+
+        if (wallet.getTransactions() == null) {
+            wallet.setTransactions(new HashSet<>());
+        }
+        wallet.getTransactions().add(tx);
+
+        transactionService.save(tx);
+        save(wallet);
     }
 
 }

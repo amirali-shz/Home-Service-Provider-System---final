@@ -7,11 +7,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<String> handleAccessDeniedException
-            (AccessDeniedException e){
-        return new ResponseEntity<>(e.getMessage(), HttpStatus.UNAUTHORIZED);
-    }
+
     @ExceptionHandler(FinancialException.class)
     public ResponseEntity<String> handleFinancialException
             (FinancialException e){

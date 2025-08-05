@@ -14,10 +14,11 @@ import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException
 import org.example.homeServiceProviderSystemFinal.repository.SubServiceRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -60,8 +61,8 @@ public class SubServiceServiceImp implements SubServiceService {
 
     @Transactional
     @Override
-    public List<SubServiceResponseDTO> findAllSubServicesDto() {
-        return repository.findAll().stream()
+    public Page<SubServiceResponseDTO> findAllSubServicesDto(Pageable pageable) {
+        return repository.findAll(pageable)
                 .map(sub -> new SubServiceResponseDTO(
                         sub.getId(),
                         sub.getName(),
@@ -69,8 +70,7 @@ public class SubServiceServiceImp implements SubServiceService {
                         sub.getBasePrice(),
                         sub.getParentService() != null ? sub.getParentService().getId() : null,
                         sub.getParentService() != null ? sub.getParentService().getName() : null
-                ))
-                .toList();
+                ));
     }
 
 

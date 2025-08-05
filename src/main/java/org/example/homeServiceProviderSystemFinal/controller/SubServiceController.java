@@ -6,6 +6,8 @@ import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfa
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceUpdateDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,8 +33,8 @@ public class SubServiceController {
 
     @PreAuthorize("permitAll()")
     @GetMapping
-    public ResponseEntity<List<SubServiceResponseDTO>> getAllSubServices() {
-        return ResponseEntity.ok(subServiceService.findAllSubServicesDto());
+    public ResponseEntity<Page<SubServiceResponseDTO>> getAllSubServices(Pageable pageable) {
+        return ResponseEntity.ok(subServiceService.findAllSubServicesDto(pageable));
     }
 
     @Transactional(readOnly = true)
@@ -59,16 +61,16 @@ public class SubServiceController {
     @PreAuthorize("hasRole('MANAGER')")
     @PutMapping("/add-expert")
     public ResponseEntity<Void> addExpertToSubService(@RequestParam Long subServiceId,
-                                                      @AuthenticationPrincipal Person expert) {
-        subServiceService.addExpertToSubService(subServiceId, expert.getId());
+                                                      @RequestParam Long expertId) {
+        subServiceService.addExpertToSubService(subServiceId, expertId);
         return ResponseEntity.ok().build();
     }
 
     @PreAuthorize("hasRole('MANAGER')")
     @PutMapping("/remove-expert")
     public ResponseEntity<Void> removeExpertFromSubService(@RequestParam Long subServiceId,
-                                                           @AuthenticationPrincipal Person expert) {
-        subServiceService.deleteExpertFromSubService(subServiceId, expert.getId());
+                                                           @RequestParam Long expertId) {
+        subServiceService.deleteExpertFromSubService(subServiceId, expertId);
         return ResponseEntity.ok().build();
     }
 }

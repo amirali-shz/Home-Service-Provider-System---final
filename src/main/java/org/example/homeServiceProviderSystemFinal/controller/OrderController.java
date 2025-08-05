@@ -8,6 +8,8 @@ import org.example.homeServiceProviderSystemFinal.dto.OrderCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderFilterDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderSummaryResponseDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -62,18 +64,19 @@ public class OrderController {
 
     @GetMapping("/customer-orders")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public ResponseEntity<List<OrderResponseDTO>> getOrdersByCustomer(@AuthenticationPrincipal Person customer) {
+    public ResponseEntity<Page<OrderResponseDTO>> getOrdersByCustomer(@AuthenticationPrincipal Person customer,
+                                                                      Pageable pageable) {
         if (customer == null) {
             return ResponseEntity.notFound().build();
         }
-        List<OrderResponseDTO> orders = orderService.getCustomerOrders((Customer) customer);
+        Page<OrderResponseDTO> orders = orderService.getCustomerOrders((Customer) customer, pageable);
         return ResponseEntity.ok(orders);
     }
 
     @PostMapping("/filter")
     @PreAuthorize("hasRole('MANAGER')")
-    public ResponseEntity<Set<OrderSummaryResponseDTO>> filterOrders(@RequestBody OrderFilterDTO filterDTO) {
-        Set<OrderSummaryResponseDTO> filteredOrders = orderService.filterOrders(filterDTO);
+    public ResponseEntity<Page<OrderSummaryResponseDTO>> filterOrders(@RequestBody OrderFilterDTO filterDTO, Pageable pageable) {
+        Page<OrderSummaryResponseDTO> filteredOrders = orderService.filterOrders(filterDTO, pageable);
         return ResponseEntity.ok(filteredOrders);
     }
 }

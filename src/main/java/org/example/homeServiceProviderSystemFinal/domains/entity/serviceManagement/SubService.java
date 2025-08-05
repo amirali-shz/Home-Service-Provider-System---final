@@ -26,7 +26,6 @@ public class SubService extends BaseEntity<Long> {
 
     private String description;
 
-    @JsonIgnore
     @ManyToMany (fetch = FetchType.LAZY, cascade = CascadeType.PERSIST)
     @JoinTable(
             name = "expert_sub_service",

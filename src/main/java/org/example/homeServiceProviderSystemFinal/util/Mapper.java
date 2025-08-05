@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.homeServiceProviderSystemFinal.domains.entity.address.Address;
 import org.example.homeServiceProviderSystemFinal.domains.entity.enumeration.*;
 import org.example.homeServiceProviderSystemFinal.domains.entity.feedback.Survey;
+import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Wallet;
 import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManagement.Offer;
 import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManagement.Order;
 import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManagement.SubService;
@@ -34,6 +35,7 @@ public class Mapper {
                 .email(customerCreationDTO.email())
                 .password(passwordEncoder.encode(customerCreationDTO.password()))
                 .registrationDateAndTime(ZonedDateTime.now())
+                .wallet(new Wallet())
                 .build();
     }
 
@@ -55,6 +57,7 @@ public class Mapper {
                 .sumPoints(0)
                 .jobDoneCount(0)
                 .accountStatus(AccountStatus.NEW)
+                .wallet(new Wallet())
                 .build();
     }
 

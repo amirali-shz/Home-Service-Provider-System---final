@@ -18,6 +18,7 @@ import org.example.homeServiceProviderSystemFinal.myExceptions.RepetitionExcepti
 import org.example.homeServiceProviderSystemFinal.repository.ExpertRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,6 +35,7 @@ public class ExpertServiceImp
     private final EmailService emailService;
     private final PersonService personService;
     private final ValidatorUtil validatorUtil;
+    private final PasswordEncoder passwordEncoder;
 
     //CRUD Methods
 
@@ -77,7 +79,7 @@ public class ExpertServiceImp
             }
             found.setEmail(newEmail);
         }
-        updateFieldIfPresent(dto.password(), found::setPassword);
+        updateFieldIfPresent(passwordEncoder.encode(dto.password()), found::setPassword);
         updateFieldIfPresent(dto.image(), found::setImage);
 
         found.setAccountStatus(AccountStatus.WAITING_TO_APPROVE);

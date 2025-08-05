@@ -14,6 +14,7 @@ import org.example.homeServiceProviderSystemFinal.myExceptions.RepetitionExcepti
 import org.example.homeServiceProviderSystemFinal.repository.CustomerRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,17 +30,19 @@ public class CustomerServiceImp
     private final CustomerRepository repository;
     private final PersonService personService;
     private final ValidatorUtil validatorUtil;
+    private final PasswordEncoder passwordEncoder;
 
-    public CustomerServiceImp(Mapper mapper, EmailService emailService, CustomerRepository repository, PersonService personService, ValidatorUtil validatorUtil) {
+    public CustomerServiceImp(Mapper mapper, EmailService emailService, CustomerRepository repository,
+                              PersonService personService, ValidatorUtil validatorUtil, PasswordEncoder passwordEncoder) {
         this.mapper = mapper;
         this.emailService = emailService;
         this.repository = repository;
         this.personService = personService;
         this.validatorUtil = validatorUtil;
+        this.passwordEncoder = passwordEncoder;
     }
 
-
-    //CRUD Methods
+//CRUD Methods
 
     @Override
     public void saveCustomer(Customer customer) {
@@ -78,7 +81,7 @@ public class CustomerServiceImp
             }
             found.setEmail(newEmail);
         }
-        updateFieldIfPresent(dto.password(), found::setPassword);
+        updateFieldIfPresent(passwordEncoder.encode(dto.password()), found::setPassword);
         updateFieldIfPresent(dto.firstName(), found::setFirstName);
         updateFieldIfPresent(dto.lastName(), found::setLastName);
         return mapper.customerEntityToResponseDto(repository.save(found));

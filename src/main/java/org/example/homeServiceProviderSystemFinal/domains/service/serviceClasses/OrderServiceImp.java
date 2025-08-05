@@ -18,12 +18,13 @@ import org.example.homeServiceProviderSystemFinal.myExceptions.NotFoundException
 import org.example.homeServiceProviderSystemFinal.repository.OrderRepository;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -85,7 +86,7 @@ public class OrderServiceImp implements OrderService {
     @Override
     public void makeOrderStarted(Long orderId) {
         Order found = findOrderById(orderId);
-        if (found.getStatus().equals(OrderStatus.PENDING_FOR_COMING_EXPERT)) {
+        if (!found.getStatus().equals(OrderStatus.PENDING_FOR_COMING_EXPERT)) {
             throw new AccessDeniedException("This order can not be started because you didn't choose any offer!");
         }
         found.setStatus(OrderStatus.STARTED);
@@ -110,23 +111,23 @@ public class OrderServiceImp implements OrderService {
     }
 
     @Override
-    public List<OrderResponseDTO> getCustomerOrders(Customer customer) {
-        Set<Order> ordersByCustomer = repository.findOrdersByCustomer(customer);
-        List<Order> orders = new ArrayList<>(ordersByCustomer);
-        return mapper.orderToDTOList(orders);
+    public Page<OrderResponseDTO> getCustomerOrders(Customer customer, Pageable pageable) {
+        Page<Order> ordersPage = repository.findOrdersByCustomer(customer, pageable);
+        return ordersPage.map(mapper::OrderEntityToResponseDto);
     }
+
 
     //filter order methods
 
     @Override
-    public Set<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO) {
+    public Page<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO, Pageable pageable) {
         if (filterDTO.startDate() != null && filterDTO.endDate() != null && filterDTO.startDate().isAfter(filterDTO.endDate())) {
             throw new RuntimeException("the start date cannot be after end date!");
         }
 
         Specification<Order> spec = buildOrderSpecification(filterDTO);
-        List<Order> filteredOrders = repository.findAll(spec);
-        return mapToSummaryDTOSet(filteredOrders);
+        Page<Order> filteredOrders = repository.findAll(spec, pageable);
+        return filteredOrders.map(mapper::OrderEntityToSummaryDto);
     }
 
     private Specification<Order> buildOrderSpecification(OrderFilterDTO filterDTO) {

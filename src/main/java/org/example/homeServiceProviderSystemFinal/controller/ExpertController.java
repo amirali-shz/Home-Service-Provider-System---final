@@ -46,7 +46,7 @@ public class ExpertController {
     }
 
     @PreAuthorize("hasRole('EXPERT')")
-    @GetMapping("/{id}/score")
+    @GetMapping("/score")
     public ResponseEntity<Double> getExpertScore(@AuthenticationPrincipal Person expert) {
         Double score = expertService.showMeanPoints(expert.getId());
         return ResponseEntity.ok(score);

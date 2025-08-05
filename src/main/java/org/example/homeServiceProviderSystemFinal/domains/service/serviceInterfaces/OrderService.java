@@ -6,6 +6,8 @@ import org.example.homeServiceProviderSystemFinal.dto.OrderCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderFilterDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.OrderSummaryResponseDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 import java.util.Set;
@@ -28,7 +30,7 @@ public interface OrderService {
 
     Integer specificOrderGrade(Long orderId);
 
-    List<OrderResponseDTO> getCustomerOrders (Customer customer);
+    Page<OrderResponseDTO> getCustomerOrders(Customer customer, Pageable pageable);
 
-    Set<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO);
+    Page<OrderSummaryResponseDTO> filterOrders(OrderFilterDTO filterDTO, Pageable pageable);
 }

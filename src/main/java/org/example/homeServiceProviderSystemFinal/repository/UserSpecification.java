@@ -24,12 +24,15 @@ public class UserSpecification {
 
     public static Specification<Person> hasService(String serviceName) {
         return (root, query, cb) -> {
-            if (!Expert.class.isAssignableFrom(root.getJavaType())) return cb.conjunction();
-
-            Join<Expert, SubService> serviceJoin = root.join("subServices", JoinType.LEFT);
-            return cb.equal(serviceJoin.get("name"), serviceName);
+            if (!query.getResultType().equals(Long.class)) {
+                root.fetch("subServices", JoinType.INNER);
+                query.distinct(true);
+            }
+            Join<Person, SubService> join = root.join("subServices", JoinType.INNER);
+            return cb.like(join.get("name"), "%" + serviceName + "%");
         };
     }
+
 
     public static Specification<Person> minRate(Double minRate) {
         return (root, query, cb) -> {

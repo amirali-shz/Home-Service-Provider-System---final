@@ -4,6 +4,8 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.payment.Wallet;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Expert;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionRequestDTO;
 import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Set;
@@ -19,7 +21,7 @@ public interface WalletService {
 
     Double showWalletBalance(Long expertId);
 
-    Set<TransactionResponseDTO> showWalletHistory(Long expertId);
+    Page<TransactionResponseDTO> showWalletHistory(Long expertId, Pageable pageable);
 
     void depositOfferedPriceToExpertWallet(Expert expert, Double price);
 }

@@ -8,6 +8,8 @@ import org.example.homeServiceProviderSystemFinal.dto.TransactionResponseDTO;
 import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -60,8 +62,8 @@ public class WalletController {
 
     @PreAuthorize("hasRole('EXPERT')")
     @GetMapping("/transactions")
-    public ResponseEntity<Set<TransactionResponseDTO>> getWalletTransactions(@AuthenticationPrincipal Person person) {
-        Set<TransactionResponseDTO> transactions = walletService.showWalletHistory(person.getId());
+    public ResponseEntity<Page<TransactionResponseDTO>> getWalletTransactions(@AuthenticationPrincipal Person person, Pageable pageable) {
+        Page<TransactionResponseDTO> transactions = walletService.showWalletHistory(person.getId(), pageable);
         return ResponseEntity.ok(transactions);
     }
 

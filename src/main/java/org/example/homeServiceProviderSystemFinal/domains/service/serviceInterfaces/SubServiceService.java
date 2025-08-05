@@ -4,6 +4,8 @@ import org.example.homeServiceProviderSystemFinal.domains.entity.serviceManageme
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceCreationDTO;
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceResponseDTO;
 import org.example.homeServiceProviderSystemFinal.dto.SubServiceUpdateDTO;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
@@ -14,7 +16,8 @@ public interface SubServiceService {
 
     void save(SubService subService);
 
-    List<SubServiceResponseDTO> findAllSubServicesDto();
+    @Transactional
+    Page<SubServiceResponseDTO> findAllSubServicesDto(Pageable pageable);
 
     void createSubServiceAndAddToParent(SubServiceCreationDTO subServiceCreationDTO, Long parentServiceId);
 

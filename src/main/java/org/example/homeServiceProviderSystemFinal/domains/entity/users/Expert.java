@@ -37,6 +37,9 @@ public class Expert extends Person {
 
     private Integer sumPoints = 0;
 
+    @ManyToMany(mappedBy = "experts", fetch = FetchType.EAGER)
+    private Collection<SubService> subServices;
+
     public Expert(String firstName, String lastName, String email, String password, Role personRole,
                   ZonedDateTime registrationDateAndTime, Wallet wallet, boolean enabled, byte[] image,
                   AccountStatus accountStatus, ActivityStatus activityStatus, Integer jobDoneCount, Integer sumPoints,
@@ -48,15 +51,6 @@ public class Expert extends Person {
         this.jobDoneCount = jobDoneCount;
         this.sumPoints = sumPoints;
         this.subServices = subServices;
-    }
-
-    @ManyToMany(mappedBy = "experts", fetch = FetchType.LAZY)
-    private Collection<SubService> subServices;
-
-    @Transient
-    public Double getRate() {
-        if (jobDoneCount == null || jobDoneCount == 0) return 0.0;
-        return sumPoints / (double) jobDoneCount;
     }
 
 }
