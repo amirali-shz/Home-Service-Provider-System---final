@@ -1,5 +1,6 @@
 package org.example.homeServiceProviderSystemFinal.serviceClasses;
 
+import org.example.homeServiceProviderSystemFinal.domains.entity.enumeration.Role;
 import org.example.homeServiceProviderSystemFinal.domains.entity.users.Customer;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceClasses.CustomerServiceImp;
 import org.example.homeServiceProviderSystemFinal.domains.service.serviceInterfaces.EmailService;
@@ -14,116 +15,125 @@ import org.example.homeServiceProviderSystemFinal.util.Mapper;
 import org.example.homeServiceProviderSystemFinal.util.ValidatorUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-public class CustomerServiceImpTest {
+class CustomerServiceImpTest {
 
-    @InjectMocks
-    private CustomerServiceImp customerService;
-
-    @Mock
-    private CustomerRepository repository;
-    @Mock
-    private EmailService emailService;
-    @Mock
     private Mapper mapper;
-    @Mock
-    private ValidatorUtil validatorUtil;
-    @Mock
+    private EmailService emailService;
+    private CustomerRepository repository;
     private PersonService personService;
+    private ValidatorUtil validatorUtil;
+    private PasswordEncoder passwordEncoder;
+    private CustomerServiceImp customerService;
 
     @BeforeEach
     void setUp() {
-        MockitoAnnotations.openMocks(this);
+        mapper = mock(Mapper.class);
+        emailService = mock(EmailService.class);
+        repository = mock(CustomerRepository.class);
+        personService = mock(PersonService.class);
+        validatorUtil = mock(ValidatorUtil.class);
+        passwordEncoder = mock(PasswordEncoder.class);
+        customerService = new CustomerServiceImp(mapper, emailService, repository, personService, validatorUtil, passwordEncoder);
     }
 
-    // تست متد findCustomerById
     @Test
-    void testFindCustomerById_whenCustomerExists_returnsCustomer() {
+    void register_shouldCreateCustomerAndSendVerificationEmail() {
+        CustomerCreationDTO dto = new CustomerCreationDTO("Ali", "Ahmadi", "ali@example.com", "password1");
+        when(repository.findByEmail(dto.email())).thenReturn(Optional.empty());
         Customer customer = new Customer();
-        customer.setId(1L);
+        when(mapper.createCustomerDtoToEntity(dto)).thenReturn(customer);
 
-        when(repository.findById(1L)).thenReturn(Optional.of(customer));
+        customerService.register(dto);
 
-        Customer found = customerService.findCustomerById(1L);
-
-        assertNotNull(found);
-        assertEquals(1L, found.getId());
+        assertFalse(customer.isEnabled());
+        assertEquals(Role.CUSTOMER, customer.getPersonRole());
+        verify(repository).save(customer);
+        verify(emailService).createAndSendVerificationMail(customer);
+        verify(validatorUtil).validate(dto);
     }
 
     @Test
-    void testFindCustomerById_whenCustomerDoesNotExist_throwsException() {
-        when(repository.findById(1L)).thenReturn(Optional.empty());
-
-        assertThrows(NotFoundException.class, () -> customerService.findCustomerById(1L));
-    }
-
-    // تست متد register
-    @Test
-    void testRegister_whenEmailExists_throwsRepetitionException() {
-        CustomerCreationDTO dto = new CustomerCreationDTO("ali@gmail.com", "pass", "Ali", "Rezai");
-
+    void register_shouldThrowExceptionIfEmailExists() {
+        CustomerCreationDTO dto = new CustomerCreationDTO("Ali", "Ahmadi", "used@example.com", "password1");
         when(repository.findByEmail(dto.email())).thenReturn(Optional.of(new Customer()));
 
         assertThrows(RepetitionException.class, () -> customerService.register(dto));
     }
 
     @Test
-    void testRegister_whenEmailNotExists_savesCustomerAndSendsEmail() {
-        CustomerCreationDTO dto = new CustomerCreationDTO("ali@gmail.com", "pass", "Ali", "Rezai");
+    void findCustomerById_shouldReturnCustomerIfExists() {
+        Customer customer = new Customer();
+        when(repository.findById(1L)).thenReturn(Optional.of(customer));
 
-        when(repository.findByEmail(dto.email())).thenReturn(Optional.empty());
-        Customer mapped = new Customer();
-        when(mapper.createCustomerDtoToEntity(dto)).thenReturn(mapped);
-
-        customerService.register(dto);
-
-        verify(repository, times(1)).save(mapped);
-        verify(emailService, times(1)).createAndSendVerificationMail(mapped);
-    }
-
-    // تست updateProfile
-    @Test
-    void testUpdateProfile_whenValidData_updatesFields() {
-        Long customerId = 1L;
-        Customer existing = new Customer();
-        existing.setId(customerId);
-        existing.setEmail("old@gmail.com");
-
-        CustomerUpdateProfileDTO dto = new CustomerUpdateProfileDTO("Ali", "Reza", "new@gmail.com", "123");
-
-        when(repository.findById(customerId)).thenReturn(Optional.of(existing));
-        when(personService.findByEmail("new@gmail.com")).thenReturn(Optional.empty());
-
-        when(repository.save(any(Customer.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(mapper.customerEntityToResponseDto(any())).thenReturn(new UserResponseDTO());
-
-        UserResponseDTO response = customerService.updateProfile(dto, customerId);
-
-        assertNotNull(response);
-        verify(repository).save(existing);
+        Customer result = customerService.findCustomerById(1L);
+        assertEquals(customer, result);
     }
 
     @Test
-    void testUpdateProfile_whenEmailAlreadyExists_throwsException() {
-        Long customerId = 1L;
-        Customer existing = new Customer();
-        existing.setId(customerId);
-        existing.setEmail("old@gmail.com");
+    void findCustomerById_shouldThrowExceptionIfNotFound() {
+        when(repository.findById(1L)).thenReturn(Optional.empty());
 
-        CustomerUpdateProfileDTO dto = new CustomerUpdateProfileDTO(null, null, "duplicate@gmail.com", null);
-
-        when(repository.findById(customerId)).thenReturn(Optional.of(existing));
-        when(personService.findByEmail("duplicate@gmail.com")).thenReturn(Optional.of(new Customer()));
-
-        assertThrows(RepetitionException.class, () -> customerService.updateProfile(dto, customerId));
+        assertThrows(NotFoundException.class, () -> customerService.findCustomerById(1L));
     }
+
+    @Test
+    void updateProfile_shouldUpdateAllFieldsWithEncodedPassword() {
+        CustomerUpdateProfileDTO dto = new CustomerUpdateProfileDTO("NewFirst", "NewLast", "new@example.com", "newPass1");
+        Customer customer = new Customer();
+        customer.setEmail("old@example.com");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(customer));
+        when(personService.findByEmail("new@example.com")).thenReturn(Optional.empty());
+        when(passwordEncoder.encode("newPass1")).thenReturn("encodedPass");
+
+        UserResponseDTO response = new UserResponseDTO( 1L, "NewFirst", "NewLast", "new@example.com");
+        when(mapper.customerEntityToResponseDto(customer)).thenReturn(response);
+        when(repository.save(customer)).thenReturn(customer);
+
+        UserResponseDTO result = customerService.updateProfile(dto, 1L);
+
+        assertEquals("new@example.com", customer.getEmail());
+        assertEquals("NewFirst", customer.getFirstName());
+        assertEquals("NewLast", customer.getLastName());
+        assertEquals("encodedPass", customer.getPassword());
+
+        assertEquals("new@example.com", result.getEmail());
+        verify(validatorUtil).validate(dto);
+    }
+
+    @Test
+    void updateProfile_shouldThrowIfEmailAlreadyExists() {
+        CustomerUpdateProfileDTO dto = new CustomerUpdateProfileDTO(null, null, "used@example.com", null);
+        Customer customer = new Customer();
+        customer.setEmail("old@example.com");
+
+        when(repository.findById(1L)).thenReturn(Optional.of(customer));
+        when(personService.findByEmail("used@example.com")).thenReturn(Optional.of(new Customer()));
+
+        assertThrows(RepetitionException.class, () -> customerService.updateProfile(dto, 1L));
+    }
+
+    @Test
+    void updateFieldIfPresent_shouldUpdateIfValueNotNull() {
+        final String[] value = {"old"};
+        customerService.updateFieldIfPresent("new", v -> value[0] = v);
+        assertEquals("new", value[0]);
+    }
+
+
+    @Test
+    void updateFieldIfPresent_shouldUpdatePasswordCorrectly() {
+        Customer customer = new Customer();
+        customerService.updateFieldIfPresent("newPassword123", customer::setPassword);
+        assertEquals("newPassword123", customer.getPassword());
+    }
+
 
 }

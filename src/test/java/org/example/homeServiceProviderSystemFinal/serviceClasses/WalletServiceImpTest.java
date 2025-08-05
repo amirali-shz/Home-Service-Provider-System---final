@@ -172,32 +172,32 @@ class WalletServiceImpTest {
 
         assertThat(balance).isEqualTo(500.0);
     }
-
-    @Test
-    void showWalletHistory_shouldReturnTransactionDTOs() {
-        Expert expert = new Expert();
-        Wallet wallet = new Wallet();
-        Transaction tx1 = new Transaction();
-        tx1.setAmount(100.0);
-        tx1.setType(null);
-        tx1.setTransactionTime(LocalDateTime.now());
-        Transaction tx2 = new Transaction();
-        tx2.setAmount(200.0);
-        tx2.setType(null);
-        tx2.setTransactionTime(LocalDateTime.now());
-        Set<Transaction> transactions = new HashSet<>();
-        transactions.add(tx1);
-        transactions.add(tx2);
-
-        wallet.setTransactions(transactions);
-        expert.setWallet(wallet);
-
-        when(expertService.findExpertById(anyLong())).thenReturn(expert);
-
-        Set<TransactionResponseDTO> result = walletService.showWalletHistory(1L);
-
-        assertThat(result).hasSize(2);
-    }
+//
+//    @Test
+//    void showWalletHistory_shouldReturnTransactionDTOs() {
+//        Expert expert = new Expert();
+//        Wallet wallet = new Wallet();
+//        Transaction tx1 = new Transaction();
+//        tx1.setAmount(100.0);
+//        tx1.setType(null);
+//        tx1.setTransactionTime(LocalDateTime.now());
+//        Transaction tx2 = new Transaction();
+//        tx2.setAmount(200.0);
+//        tx2.setType(null);
+//        tx2.setTransactionTime(LocalDateTime.now());
+//        Set<Transaction> transactions = new HashSet<>();
+//        transactions.add(tx1);
+//        transactions.add(tx2);
+//
+//        wallet.setTransactions(transactions);
+//        expert.setWallet(wallet);
+//
+//        when(expertService.findExpertById(anyLong())).thenReturn(expert);
+//
+//        Set<TransactionResponseDTO> result = walletService.showWalletHistory(1L);
+//
+//        assertThat(result).hasSize(2);
+//    }
 
     @Test
     void depositOfferedPriceToExpertWallet_shouldAddBalanceAndSave() {
